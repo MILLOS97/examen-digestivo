@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Examen Anatomía y Fisiología Digestiva</title>
+
+<style>
+body{
+font-family: Arial;
+margin:40px;
+background:#f0f0f0;
+}
+
+.question{
+background:white;
+padding:15px;
+margin-bottom:15px;
+border-radius:8px;
+}
+
+button{
+font-size:20px;
+padding:12px 25px;
+background:#2e7d32;
+color:white;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1b5e20;
+}
+
+#resultado{
+font-size:26px;
+margin-top:20px;
+font-weight:bold;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>Examen Anatomía y Fisiología Digestiva</h1>
+<p>80 preguntas — Nivel Medicina</p>
+
+<div id="quiz"></div>
+
+<button onclick="calificar()">Calificar examen</button>
+
+<div id="resultado"></div>
+<div id="detalle"></div>
+
+<script>
+
+const preguntas = [
+
+{q:"1. La cavidad oral se divide anatómicamente en:",o:["Vestíbulo oral y cavidad oral propiamente dicha","Cavidad nasal y cavidad oral","Orofaringe y nasofaringe","Paladar duro y blando"],c:0},
+{q:"2. El vestíbulo oral se localiza entre:",o:["Lengua y paladar","Labios/mejillas y dientes","Encía y lengua","Faringe y dientes"],c:1},
+{q:"3. El músculo que mantiene el alimento entre los dientes durante la masticación es:",o:["Pterigoideo medial","Buccinador","Geniogloso","Digástrico"],c:1},
+{q:"4. El epitelio de la cavidad oral está adaptado principalmente para:",o:["Absorción","Secreción","Resistencia a fricción","Transporte activo"],c:2},
+{q:"5. La cavidad oral se comunica con la orofaringe mediante:",o:["Hiato esofágico","Istmo de las fauces","Paladar blando","Epiglotis"],c:1},
+
+{q:"6. La lengua está formada principalmente por:",o:["Músculo liso","Músculo cardíaco","Músculo esquelético","Tejido conectivo"],c:2},
+{q:"7. El músculo que protruye la lengua es:",o:["Hiogloso","Estilogloso","Geniogloso","Palatogloso"],c:2},
+{q:"8. La sensibilidad general de los 2/3 anteriores de la lengua proviene de:",o:["Nervio glosofaríngeo","Nervio lingual (V3)","Nervio vago","Nervio hipogloso"],c:1},
+{q:"9. El gusto de los 2/3 anteriores de la lengua se transmite por:",o:["Nervio facial (cuerda del tímpano)","Nervio hipogloso","Nervio vago","Nervio trigémino"],c:0},
+{q:"10. El gusto del tercio posterior de la lengua depende de:",o:["Nervio facial","Nervio trigémino","Nervio glosofaríngeo","Nervio vago"],c:2},
+
+{q:"11. Un adulto posee:",o:["28 dientes","30 dientes","32 dientes","34 dientes"],c:2},
+{q:"12. Los dientes especializados en desgarrar son:",o:["Incisivos","Caninos","Premolares","Molares"],c:1},
+{q:"13. Los molares tienen la función principal de:",o:["Cortar","Rasgar","Aplastar","Absorber"],c:2},
+{q:"14. La estructura que contiene vasos y nervios del diente es:",o:["Esmalte","Dentina","Cámara pulpar","Periodonto"],c:2},
+{q:"15. Los dientes son inervados principalmente por:",o:["Nervio facial","Nervio trigémino","Nervio glosofaríngeo","Nervio vago"],c:1},
+
+{q:"16. El músculo principal responsable del cierre mandibular es:",o:["Pterigoideo lateral","Masetero","Digástrico","Milohioideo"],c:1},
+{q:"17. La trituración lateral del alimento involucra principalmente:",o:["Pterigoideos","Orbicular","Buccinador","Temporal"],c:0},
+{q:"18. La masticación corresponde a:",o:["Digestión química","Digestión mecánica","Absorción","Transporte"],c:1},
+
+{q:"19. El paladar duro está formado por:",o:["Hueso maxilar y palatino","Esfenoides y temporal","Mandíbula y vómer","Nasal y cigomático"],c:0},
+{q:"20. El paladar blando termina en:",o:["Epiglotis","Úvula","Frenillo","Papila incisiva"],c:1},
+
+{q:"21. Producción diaria aproximada de saliva:",o:["200 ml","500 ml","1500 ml","3000 ml"],c:2},
+{q:"22. La enzima principal de la saliva es:",o:["Pepsina","Amilasa","Lipasa","Tripsina"],c:1},
+{q:"23. La glándula salival más grande es:",o:["Sublingual","Submandibular","Parótida","Lacrimal"],c:2},
+{q:"24. La mayor producción de saliva proviene de:",o:["Parótida","Submandibular","Sublingual","Glándulas menores"],c:1},
+{q:"25. La secreción salival parasimpática produce:",o:["Saliva espesa","Saliva acuosa abundante","Vasoconstricción","Disminución de secreción"],c:1},
+
+{q:"26. La fase oral de la deglución es:",o:["Voluntaria","Involuntaria","Refleja","Automática"],c:0},
+{q:"27. La fase faríngea es controlada por:",o:["Corteza cerebral","Bulbo raquídeo","Cerebelo","Tálamo"],c:1},
+{q:"28. Durante la deglución la epiglotis:",o:["Abre la tráquea","Cierra la vía aérea","Estimula el esófago","Dilata la laringe"],c:1},
+
+{q:"29. El sabor umami responde principalmente a:",o:["Ácidos","Glutamato","Sodio","Azúcares"],c:1},
+{q:"30. Las proteínas G implicadas en gusto se llaman:",o:["Gustducinas","Opsinas","Quinasas","Proteasas"],c:0},
+
+{q:"31. El estómago se localiza principalmente en:",o:["Hipocondrio izquierdo","Hipogastrio","Fosa iliaca derecha","Flanco derecho"],c:0},
+{q:"32. La porción que almacena gas es:",o:["Cardias","Fondo","Antro","Píloro"],c:1},
+{q:"33. La curvatura menor recibe vasos de:",o:["Arteria gástrica derecha e izquierda","Mesentérica superior","Esplénica","Hepática propia"],c:0},
+{q:"34. Las capas musculares del estómago son:",o:["Longitudinal y circular","Circular y oblicua","Longitudinal circular oblicua","Longitudinal y oblicua"],c:2},
+{q:"35. La mucosa gástrica contiene:",o:["Vellosidades","Glándulas gástricas","Placas de Peyer","Células caliciformes"],c:1},
+
+{q:"36. La bolsa omental también se denomina:",o:["Saco menor","Saco mayor","Cavidad pleural","Retroperitoneo"],c:0},
+{q:"37. El hiato de Winslow comunica:",o:["Saco mayor y saco menor","Tórax y abdomen","Colon y estómago","Páncreas y duodeno"],c:0},
+
+{q:"38. El colon se caracteriza por:",o:["Tenias coli","Haustras","Apéndices epiploicos","Todas las anteriores"],c:3},
+{q:"39. Las haustras son:",o:["Pliegues mucosos","Saculaciones del colon","Vasos sanguíneos","Nervios"],c:1},
+{q:"40. Las tenias coli son:",o:["Bandas musculares longitudinales","Vasos","Nervios","Glándulas"],c:0},
+{q:"41. El epitelio del colon es:",o:["Plano estratificado","Cilíndrico simple","Pseudoestratificado","Cuboide"],c:1},
+{q:"42. Las criptas del colon se llaman:",o:["Lieberkühn","Brunner","Bowman","Hering"],c:0},
+
+{q:"43. El colon ascendente se irriga por:",o:["Arteria mesentérica superior","Tronco celíaco","Arteria renal","Arteria iliaca"],c:0},
+{q:"44. El colon descendente depende de:",o:["Mesentérica inferior","Hepática","Esplénica","Gástrica"],c:0},
+
+{q:"45. El plexo que controla motilidad es:",o:["Meissner","Auerbach","Celíaco","Mesentérico"],c:1},
+{q:"46. El plexo submucoso controla:",o:["Secreciones","Absorción","Flujo sanguíneo","Todas"],c:3},
+{q:"47. Los reflejos cortos se originan en:",o:["SNC","Sistema nervioso entérico","Cerebelo","Médula"],c:1},
+
+{q:"48. La gastrina se secreta en:",o:["Estómago","Colon","Páncreas","Hígado"],c:0},
+{q:"49. La CCK estimula:",o:["Contracción vesicular","Secreción pancreática","Digestión de grasas","Todas"],c:3},
+{q:"50. La secretina estimula:",o:["Bicarbonato pancreático","Insulina","Gastrina","Motilina"],c:0},
+{q:"51. GLP-1 produce:",o:["Aumento de insulina","Disminución del apetito","Regulación glucosa","Todas"],c:3},
+{q:"52. La motilina estimula:",o:["Motilidad intestinal","Secreción biliar","Lipólisis","Glucogénesis"],c:0},
+
+{q:"53. La hipertrofia pilórica provoca:",o:["Obstrucción gástrica","Reflujo","Hemorragia","Ictericia"],c:0},
+{q:"54. El ultrasonido FAST detecta:",o:["Aire abdominal","Líquido libre","Tumores","Gas"],c:1},
+{q:"55. El espacio de Morrison está entre:",o:["Hígado y riñón","Estómago y colon","Páncreas y bazo","Colon y riñón"],c:0},
+
+{q:"56. Vómito en proyectil en las primeras semanas de vida:",o:["Estenosis esofágica","Hipertrofia pilórica","Hernia hiatal","Divertículo de Meckel"],c:1},
+{q:"57. En FAST el líquido libre se observa en:",o:["Espacio de Morrison","Mediastino","Pleura","Pericardio"],c:0},
+{q:"58. Función del epiplón mayor:",o:["Producir enzimas digestivas","Detectar y limitar infecciones abdominales","Secretar hormonas","Regular motilidad"],c:1},
+{q:"59. La bolsa omental separa:",o:["Colon y riñón","Estómago y páncreas","Hígado y colon","Bazo y diafragma"],c:1},
+
+{q:"60. Flexura cólica derecha también se denomina:",o:["Flexura esplénica","Flexura hepática","Flexura gástrica","Flexura duodenal"],c:1},
+{q:"61. La flexura cólica izquierda se relaciona con:",o:["Hígado","Bazo","Estómago","Riñón derecho"],c:1},
+{q:"62. La porción más móvil del colon es:",o:["Ascendente","Transverso","Descendente","Sigmoides"],c:1},
+{q:"63. El colon sigmoides se caracteriza por:",o:["Forma de S","Ausencia de mesocolon","Inmovilidad","Ausencia de irrigación"],c:0},
+{q:"64. El colon descendente termina aproximadamente en:",o:["Hipocondrio derecho","Cresta iliaca izquierda","Región umbilical","Epigastrio"],c:1},
+
+{q:"65. La principal célula secretora del colon es:",o:["Enterocito","Célula caliciforme","Célula parietal","Célula principal"],c:1},
+{q:"66. Las criptas de Lieberkühn participan en:",o:["Producción enzimas gástricas","Secreción y renovación epitelial","Filtración sanguínea","Producción hormonal"],c:1},
+{q:"67. Función principal del colon:",o:["Digestión proteica","Absorción agua y electrolitos","Digestión lipídica","Producción de bilis"],c:1},
+
+{q:"68. Arteria cólica media es rama de:",o:["Mesentérica superior","Mesentérica inferior","Hepática","Esplénica"],c:0},
+{q:"69. Arterias sigmoideas provienen de:",o:["Mesentérica superior","Mesentérica inferior","Tronco celíaco","Arteria renal"],c:1},
+{q:"70. Drenaje venoso del colon llega a:",o:["Sistema porta hepático","Sistema cava superior","Sistema pulmonar","Sistema linfático"],c:0},
+
+{q:"71. Inervación parasimpática colon proximal:",o:["Nervio vago","Nervio frénico","Nervio hipogloso","Nervio facial"],c:0},
+{q:"72. Inervación parasimpática colon distal:",o:["Nervio vago","Nervios esplácnicos pélvicos","Nervio trigémino","Nervio glosofaríngeo"],c:1},
+{q:"73. Plexo mesentérico superior participa en:",o:["Inervación simpática intestinal","Secreción pancreática","Producción de bilis","Filtración renal"],c:0},
+
+{q:"74. Plexo de Auerbach se ubica entre:",o:["Mucosa y submucosa","Submucosa y muscular","Capas musculares longitudinal y circular","Serosa y submucosa"],c:2},
+{q:"75. Plexo de Meissner se localiza en:",o:["Submucosa","Serosa","Muscular externa","Mesenterio"],c:0},
+{q:"76. Función principal plexo submucoso:",o:["Control motor","Control secreción y absorción","Control respiratorio","Regulación hormonal"],c:1},
+
+{q:"77. La gastrina provoca:",o:["Disminución ácido gástrico","Aumento secreción gástrica","Inhibición pancreática","Disminución motilidad"],c:1},
+{q:"78. La colecistoquinina provoca:",o:["Relajación vesícula biliar","Contracción vesicular","Inhibición pancreática","Inhibición intestinal"],c:1},
+{q:"79. La secretina es liberada principalmente en:",o:["Estómago","Duodeno","Colon","Esófago"],c:1},
+{q:"80. El GLP-1 tiene como efecto principal:",o:["Disminuir insulina","Estimular insulina y reducir apetito","Aumentar ácido gástrico","Estimular gastrina"],c:1}
+
+];
+
+const quiz=document.getElementById("quiz");
+
+preguntas.forEach((p,i)=>{
+let html=`<div class="question"><b>${p.q}</b><br>`
+p.o.forEach((op,j)=>{
+html+=`<label><input type="radio" name="q${i}" value="${j}"> ${op}</label><br>`
+})
+html+="</div>"
+quiz.innerHTML+=html
+})
+
+function calificar(){
+
+let score=0
+let detalleHTML="<h2>Resultados detallados</h2>"
+
+preguntas.forEach((p,i)=>{
+
+let r=document.querySelector(`input[name=q${i}]:checked`)
+
+if(r){
+
+if(parseInt(r.value)==p.c){
+
+score++
+
+detalleHTML+=`<p style="color:green">
+Pregunta ${i+1}: Correcta
+</p>`
+
+}else{
+
+detalleHTML+=`<p style="color:red">
+Pregunta ${i+1}: Incorrecta<br>
+Respuesta correcta: <b>${p.o[p.c]}</b>
+</p>`
+
+}
+
+}else{
+
+detalleHTML+=`<p style="color:red">
+Pregunta ${i+1}: No contestada<br>
+Respuesta correcta: <b>${p.o[p.c]}</b>
+</p>`
+
+}
+
+})
+
+document.getElementById("resultado").innerHTML="Resultado final: "+score+" / 80"
+
+document.getElementById("detalle").innerHTML=detalleHTML
+
+setTimeout(()=>{
+
+if(confirm("¿Quieres intentar el examen otra vez?")){
+
+location.reload()
+
+}
+
+},500)
+
+}
+
+</script>
+</body>
+</html>
